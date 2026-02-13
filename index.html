@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusFlow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #CBD5E1;
+            border-radius: 20px;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0F766E', // Teal 700
+                        secondary: '#F0FDFA', // Teal 50
+                        accent: '#14B8A6', // Teal 500
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gray-50 text-slate-800 h-screen flex">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-gray-100 flex flex-col hidden md:flex font-medium">
+        <div class="p-8 flex items-center gap-3">
+            <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold">F</div>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">FocusFlow</h1>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-1">
+            <button onclick="app.showView('dashboard')"
+                class="w-full text-left px-4 py-3 rounded-xl text-gray-500 hover:text-primary hover:bg-secondary transition-all flex items-center gap-3 nav-item"
+                data-view="dashboard">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z">
+                    </path>
+                </svg>
+                Dashboard
+            </button>
+            <button onclick="app.showView('goals')"
+                class="w-full text-left px-4 py-3 rounded-xl text-gray-500 hover:text-primary hover:bg-secondary transition-all flex items-center gap-3 nav-item"
+                data-view="goals">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                    </path>
+                </svg>
+                Habits & Goals
+            </button>
+            <button onclick="app.showView('notes')"
+                class="w-full text-left px-4 py-3 rounded-xl text-gray-500 hover:text-primary hover:bg-secondary transition-all flex items-center gap-3 nav-item"
+                data-view="notes">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+                    </path>
+                </svg>
+                Projects & Notes
+            </button>
+            <button onclick="app.showView('analytics')"
+                class="w-full text-left px-4 py-3 rounded-xl text-gray-500 hover:text-primary hover:bg-secondary transition-all flex items-center gap-3 nav-item"
+                data-view="analytics">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                    </path>
+                </svg>
+                Analytics
+            </button>
+            <button onclick="app.showView('bin')"
+                class="w-full text-left px-4 py-3 rounded-xl text-gray-500 hover:text-primary hover:bg-secondary transition-all flex items-center gap-3 nav-item"
+                data-view="bin">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                    </path>
+                </svg>
+                Recycle Bin
+            </button>
+            <button onclick="app.showView('focus')"
+                class="w-full text-left px-4 py-3 rounded-xl text-gray-500 hover:text-primary hover:bg-secondary transition-all flex items-center gap-3 nav-item"
+                data-view="focus">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Focus Timer
+            </button>
+        </nav>
+
+        <div class="p-6 border-t border-gray-100">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-bold">
+                    U</div>
+                <div>
+                    <p class="text-sm font-bold text-slate-900">User</p>
+                    <p class="text-xs text-slate-500">Pro Plan</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto bg-white/50" id="main-content">
+        <header
+            class="bg-white/80 backdrop-blur-md border-b border-gray-100 p-6 sticky top-0 z-30 flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900" id="page-title">Dashboard</h2>
+                <p class="text-sm text-slate-500" id="current-date">Today</p>
+            </div>
+            <button onclick="app.openModal()"
+                class="bg-primary hover:bg-teal-800 text-white px-5 py-2.5 rounded-xl font-medium shadow-lg shadow-teal-200 transition-all flex items-center gap-2">
+                <span>+</span> New Task
+            </button>
+        </header>
+
+        <div class="p-8 max-w-7xl mx-auto space-y-8" id="view-container">
+            <!-- Dynamic Content -->
+        </div>
+    </main>
+
+    <!-- Task Modal -->
+    <div id="task-modal"
+        class="hidden fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-all opacity-0">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-8 transform scale-95 transition-all">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-slate-900">New Task</h3>
+                <button onclick="app.closeModal()"
+                    class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">&times;</button>
+            </div>
+            <form id="task-form" class="space-y-5">
+                <input type="hidden" id="task-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Title</label>
+                    <input type="text" id="task-title" required
+                        class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none font-medium placeholder-gray-400"
+                        placeholder="e.g. Design System Review">
+                </div>
+                <div>
+                    <label
+                        class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Description</label>
+                    <textarea id="task-desc"
+                        class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none h-24 font-medium placeholder-gray-400"
+                        placeholder="Add details..."></textarea>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Life
+                            Area</label>
+                        <select id="task-life-area"
+                            class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium appearance-none">
+                            <option value="">None</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Due
+                            Date</label>
+                        <input type="date" id="task-date" required
+                            class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium">
+                    </div>
+                    <div>
+                        <label
+                            class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Priority</label>
+                        <select id="task-priority"
+                            class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium appearance-none">
+                            <option value="High">High Priority</option>
+                            <option value="Medium" selected>Medium Priority</option>
+                            <option value="Low">Low Priority</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-6 flex gap-3">
+                    <button type="button" onclick="app.closeModal()"
+                        class="flex-1 py-3 px-4 border border-gray-200 rounded-xl text-slate-600 hover:bg-gray-50 font-semibold transition-colors">Cancel</button>
+                    <button type="submit"
+                        class="flex-1 py-3 px-4 bg-primary text-white rounded-xl hover:bg-teal-800 font-semibold shadow-lg shadow-teal-200 transition-all">Create
+                        Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Note Modal -->
+    <div id="note-modal"
+        class="hidden fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-8 transform transition-all">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-slate-900">New Note</h3>
+                <button onclick="app.closeNoteModal()"
+                    class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">&times;</button>
+            </div>
+            <form id="note-form" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Title</label>
+                    <input type="text" id="note-title"
+                        class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium"
+                        placeholder="Daily Note">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Content</label>
+                    <textarea id="note-content" required
+                        class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none h-40 font-medium"
+                        placeholder="Capture your thoughts..."></textarea>
+                </div>
+                <div class="pt-6 flex gap-3">
+                    <button type="button" onclick="app.closeNoteModal()"
+                        class="flex-1 py-3 px-4 border border-gray-200 rounded-xl text-slate-600 hover:bg-gray-50 font-semibold transition-colors">Cancel</button>
+                    <button type="submit"
+                        class="flex-1 py-3 px-4 bg-primary text-white rounded-xl hover:bg-teal-800 font-semibold shadow-lg shadow-teal-200">Save
+                        Note</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Life Area Modal -->
+    <div id="life-area-modal"
+        class="hidden fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-8 transform transition-all">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-slate-900">New Life Area</h3>
+                <button onclick="app.closeLifeAreaModal()"
+                    class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">&times;</button>
+            </div>
+            <form id="life-area-form" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Area
+                        Name</label>
+                    <input type="text" id="life-area-name" required
+                        class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium"
+                        placeholder="e.g. Health, Career">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Color</label>
+                    <div class="flex gap-3">
+                        <input type="color" id="life-area-color" class="w-12 h-12 rounded-xl cursor-pointer border-none"
+                            value="#10B981">
+                        <div class="flex-1 text-xs text-gray-400 flex items-center">Pick a color for this life area.
+                        </div>
+                    </div>
+                </div>
+                <div class="pt-6 flex gap-3">
+                    <button type="button" onclick="app.closeLifeAreaModal()"
+                        class="flex-1 py-3 px-4 border border-gray-200 rounded-xl text-slate-600 hover:bg-gray-50 font-semibold transition-colors">Cancel</button>
+                    <button type="submit"
+                        class="flex-1 py-3 px-4 bg-primary text-white rounded-xl hover:bg-teal-800 font-semibold shadow-lg shadow-teal-200">Save
+                        Area</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+
+    <!-- Task Modal -->
+    <div id="task-modal"
+        class="hidden fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 transform transition-all">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-slate-900">New Task</h3>
+                <button onclick="app.closeModal()"
+                    class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">&times;</button>
+            </div>
+            <form id="task-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Title</label>
+                    <input type="text" id="task-title" required
+                        class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium"
+                        placeholder="What needs to be done?">
+                </div>
+                <div>
+                    <label
+                        class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Description</label>
+                    <textarea id="task-desc" rows="3"
+                        class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium"
+                        placeholder="Add details..."></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Due
+                            Date</label>
+                        <input type="date" id="task-date" required
+                            class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium">
+                    </div>
+                    <div>
+                        <label
+                            class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Priority</label>
+                        <select id="task-priority"
+                            class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Life
+                        Area</label>
+                    <select id="task-life-area"
+                        class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium">
+                        <option value="">None</option>
+                    </select>
+                </div>
+                <div class="pt-4 flex gap-3">
+                    <button type="button" onclick="app.closeModal()"
+                        class="flex-1 py-3 px-4 border border-gray-200 rounded-xl text-slate-600 hover:bg-gray-50 font-semibold transition-colors">Cancel</button>
+                    <button type="submit"
+                        class="flex-1 py-3 px-4 bg-primary text-white rounded-xl hover:bg-teal-800 font-semibold shadow-lg shadow-teal-200">Save
+                        Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Note Modal -->
+    <div id="note-modal"
+        class="hidden fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 transform transition-all">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-slate-900">New Note</h3>
+                <button onclick="app.closeNoteModal()"
+                    class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">&times;</button>
+            </div>
+            <form id="note-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Title</label>
+                    <input type="text" id="note-title" required
+                        class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium"
+                        placeholder="Note title...">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Content</label>
+                    <textarea id="note-content" rows="6" required
+                        class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium"
+                        placeholder="Write your thoughts..."></textarea>
+                </div>
+                <div class="pt-4 flex gap-3">
+                    <button type="button" onclick="app.closeNoteModal()"
+                        class="flex-1 py-3 px-4 border border-gray-200 rounded-xl text-slate-600 hover:bg-gray-50 font-semibold transition-colors">Cancel</button>
+                    <button type="submit"
+                        class="flex-1 py-3 px-4 bg-primary text-white rounded-xl hover:bg-teal-800 font-semibold shadow-lg shadow-teal-200">Save
+                        Note</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Goal Modal -->
+    <div id="goal-modal"
+        class="hidden fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 transform transition-all">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-slate-900">New Long-term Goal</h3>
+                <button onclick="document.getElementById('goal-modal').classList.add('hidden')"
+                    class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">&times;</button>
+            </div>
+            <form id="goal-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Goal
+                        Title</label>
+                    <input type="text" id="goal-title" required
+                        class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium"
+                        placeholder="E.g., Learn Spanish">
+                </div>
+                <div>
+                    <label
+                        class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Description</label>
+                    <textarea id="goal-desc" rows="3"
+                        class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium"
+                        placeholder="Why is this important?"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Target
+                            Date</label>
+                        <input type="date" id="goal-target-date"
+                            class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Life
+                            Area</label>
+                        <select id="goal-area"
+                            class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium">
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex gap-3">
+                    <button type="button" onclick="document.getElementById('goal-modal').classList.add('hidden')"
+                        class="flex-1 py-3 px-4 border border-gray-200 rounded-xl text-slate-600 hover:bg-gray-50 font-semibold transition-colors">Cancel</button>
+                    <button type="submit"
+                        class="flex-1 py-3 px-4 bg-primary text-white rounded-xl hover:bg-teal-800 font-semibold shadow-lg shadow-teal-200">Set
+                        Goal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reflection Modal -->
+    <div id="reflection-modal"
+        class="hidden fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 transform transition-all">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-slate-900">Daily Reflection</h3>
+                <button onclick="app.closeReflectionModal()"
+                    class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">&times;</button>
+            </div>
+            <form id="reflection-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">How are you
+                        feeling? (1-10)</label>
+                    <input type="range" id="reflection-mood" min="1" max="10" value="5"
+                        class="w-full accent-primary cursor-pointer">
+                    <div class="flex justify-between text-xs text-gray-400 font-bold px-1 mt-1">
+                        <span>Low</span>
+                        <span>High</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Journal
+                        Entry</label>
+                    <textarea id="reflection-content" rows="6" required
+                        class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium"
+                        placeholder="What went well today? What could be better?"></textarea>
+                </div>
+                <div class="pt-4 flex gap-3">
+                    <button type="button" onclick="app.closeReflectionModal()"
+                        class="flex-1 py-3 px-4 border border-gray-200 rounded-xl text-slate-600 hover:bg-gray-50 font-semibold transition-colors">Cancel</button>
+                    <button type="submit"
+                        class="flex-1 py-3 px-4 bg-primary text-white rounded-xl hover:bg-teal-800 font-semibold shadow-lg shadow-teal-200">Save
+                        Journal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Habit Modal -->
+    <div id="habit-modal"
+        class="hidden fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 transform transition-all">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-slate-900">New Habit</h3>
+                <button onclick="document.getElementById('habit-modal').classList.add('hidden')"
+                    class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">&times;</button>
+            </div>
+            <form id="habit-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Habit
+                        Title</label>
+                    <input type="text" id="habit-title" required
+                        class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium"
+                        placeholder="E.g., Read 30 mins">
+                </div>
+                <div>
+                    <label
+                        class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Frequency</label>
+                    <select id="habit-frequency"
+                        class="w-full rounded-xl border-gray-200 bg-gray-50 border p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none font-medium text-slate-700">
+                        <option value="Daily">Daily</option>
+                        <option value="Weekly">Weekly</option>
+                    </select>
+                </div>
+                <div class="pt-4 flex gap-3">
+                    <button type="button" onclick="document.getElementById('habit-modal').classList.add('hidden')"
+                        class="flex-1 py-3 px-4 border border-gray-200 rounded-xl text-slate-600 hover:bg-gray-50 font-semibold transition-colors">Cancel</button>
+                    <button type="submit"
+                        class="flex-1 py-3 px-4 bg-primary text-white rounded-xl hover:bg-teal-800 font-semibold shadow-lg shadow-teal-200">Start
+                        Habit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js?v=2"></script>
+    <script src="js/app.js?v=5"></script>
+</body>
+
+</html>

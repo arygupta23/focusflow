@@ -1,0 +1,40 @@
+# Virtual environment (always ignore)
+venv/
+
+# Environment variables
+.env
+.env.*
+
+# Flask instance folder (contains DB, secrets, runtime files)
+instance/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs
+*.log
+logs/
+
+# Database files
+*.db
+*.sqlite3
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE / Editor
+.vs/
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.swp
+
+# Build files
+dist/
+build/
+*.egg-info/

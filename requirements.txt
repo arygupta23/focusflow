@@ -1,0 +1,8 @@
+Flask
+Flask-SQLAlchemy
+Flask-Cors
+APScheduler
+fpdf2
+pandas
+python-dateutil
+waitress
